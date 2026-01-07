@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website QGIS - Versi Cerah & Diperbaiki</title>
+    <!-- Pustaka Eksternal -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        /* Reset dan Font */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 50%, #90caf9 100%);
+            color: #1565c0;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Container Utama */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #42a5f5, #1e88e5);
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(66, 165, 245, 0.3);
+            border-radius: 0 0 15px 15px;
+        }
+        header img {
+            height: 50px;
+            filter: brightness(0) invert(1); /* Membuat logo putih */
+        }
+
+        /* Navigasi */
+        nav {
+            background: linear-gradient(135deg, #1e88e5, #1976d2);
+            padding: 15px;
+            text-align: right;
+            box-shadow: 0 3px 8px rgba(30, 136, 229, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-radius: 0 0 10px 10px;
+        }
+        nav a {
+            margin: 0 18px;
+            color: white;
+            font-weight: bold;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+        nav a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 50%;
+            background-color: #e3f2fd;
+            transition: all 0.3s ease;
+        }
+        nav a:hover::after {
+            width: 100%;
+            left: 0;
+        }
+        nav a:hover {
+            color: #e3f2fd;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        nav button {
+            margin-left: 20px;
+            background: linear-gradient(45deg, #81c784, #4caf50);
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(76, 175, 80, 0.3);
+        }
+        nav button:hover {
+            background: linear-gradient(45deg, #4caf50, #81c784);
+            transform: scale(1.05);
+            box-shadow: 0 4px 10px rgba(76, 175, 80, 0.4);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1350&q=60') center/cover no-repeat;
+            height: 350px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 38px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(66, 165, 245, 0.3);
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.7);
+            position: relative;
+            animation: fadeIn 1.5s ease;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(66, 165, 245, 0.4);
+            border-radius: 15px;
+        }
+        .hero h1 {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Section Umum */
+        section {
+            padding: 60px 0;
+            margin-bottom: 20px;
+        }
+        section h2 {
+            color: #1976d2;
+            border-left: 8px solid #42a5f5;
+            padding-left: 15px;
+            margin-bottom: 20px;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        section p {
+            margin-bottom: 15px;
+            color: #424242;
+        }
+
+        /* Kartu untuk Berita */
+        .news-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(66, 165, 245, 0.2);
+            transition: all 0.3s ease;
+            flex: 1 1 300px;
+            overflow: hidden;
+            border: 1px solid #e3f2fd;
+        }
+        .card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(66, 165, 245, 0.3);
+        }
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        .card h3 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+        .card a {
+            color: #42a5f5;
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s ease;
+        }
+        .card a:hover {
+            color: #1e88e5;
+        }
+
+        /* Peta */
+        .map-box {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(66, 165, 245, 0.2);
+            margin-top: 20px;
+            border: 1px solid #e3f2fd;
+        }
+        #map {
+            width: 100%;
+            height: 400px;
+            border-radius: 10px;
+        }
+
+        /* Contact */
+        .contact-form {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(66, 165, 245, 0.2);
+            border: 1px solid #e3f2fd;
+        }
+        .contact-form input, .contact-form textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 2px solid #bbdefb;
+            border-radius: 8px;
+            transition: border-color 0.3s ease;
+            font-size: 16px;
+        }
+        .contact-form input:focus, .contact-form textarea:focus {
+            border-color: #42a5f5;
+            outline: none;
+            box-shadow: 0 0 5px rgba(66, 165, 245, 0.5);
+        }
+        .contact-form button {
+            background: linear-gradient(45deg, #42a5f5, #1e88e5);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(66, 165, 245, 0.3);
+        }
+        .contact-form button:hover {
+            background: linear-gradient(45deg, #1e88e5, #42a5f5);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(66, 165, 245, 0.4);
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, #42a5f5, #1e88e5);
+            padding: 20px;
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            box-shadow: 0 -4px 10px rgba(66, 165, 245, 0.3);
+            border-radius: 15px 15px 0 0;
+        }
+        footer a {
+            color: #e3f2fd;
+            margin: 0 10px;
+            text-decoration: none;
+            transition: color 0.3s ease;
+            font-size: 20px;
+        }
+        footer a:hover {
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* Partikel Efek Latar Belakang */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: float 8s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Responsivitas */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                text-align: center;
+                padding: 15px;
+            }
+            nav {
+                text-align: center;
+            }
+            nav a {
+                display: block;
+                margin: 10px 0;
+            }
+            .hero {
+                height: 250px;
+                font-size: 28px;
+            }
+            section h2 {
+                font-size: 24px;
+            }
+            .news-box {
+                flex-direction: column;
+            }
+            .card {
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <header>
+            <img src="https://upload.wikimedia.org/wikipedia/commons/6/6e/QGIS_logo_new.svg" alt="Website QGIS">
+            Kejadian Kebakaran Menurut Jenis Kejadian di Kabupaten Semarang, 2024
+        </header>
+
+        <nav>
+            <a href="#beranda"><i class="fas fa-home"></i> Beranda</a>
+            <a href="#latar"><i class="fas fa-info-circle"></i> Latar Belakang</a>
+            <a href="#peta"><i class="fas fa-map"></i> Peta Digital</a>
+            <a href="#berita"><i class="fas fa-newspaper"></i> Berita</a>
+            <a href="#contact"><i class="fas fa-envelope"></i> Contact</a>
+            <button onclick="alert('Fitur tambahan akan segera hadir!')"><i class="fas fa-plus"></i> Selengkapnya</button>
+        </nav>
+
+        <div class="hero">
+            <h1>Sistem Informasi Geografis</h1>
+        </div>
+
+        <section id="beranda">
+            <h2><i class="fas fa-home"></i> Beranda</h2>
+            <p>Selamat datang di portal Sistem Informasi Geografis (SIG) kejadian kebakaran Kabupaten Semarang tahun 2024.
+                Situs ini menyediakan peta interaktif dan analisis terperinci berdasarkan jenis kejadian kebakaran 
+                mulai dari kebakaran rumah, kebakaran lahan, hingga kebakaran industri di seluruh wilayah Kabupaten Semarang.</p>
+        </section>
+
+        <section id="latar">
+            <h2><i class="fas fa-info-circle"></i> Latar Belakang</h2>
+            <p>Kebakaran merupakan salah satu bencana yang sering terjadi dan dapat menimbulkan kerugian besar, baik secara material maupun nonmaterial. Di Kabupaten Semarang, data tahun 2024 menunjukkan adanya variasi jenis kejadian kebakaran yang terjadi di berbagai wilayah, mulai dari kebakaran bangunan, lahan, hingga fasilitas umum. Perbedaan jenis dan lokasi kejadian ini memerlukan analisis spasial yang lebih mendalam agar pola persebaran dan tingkat kerawanan setiap wilayah dapat dipahami secara akurat. Oleh karena itu, penyusunan Sistem Informasi Geografis (SIG) ini bertujuan untuk memetakan kejadian kebakaran secara lebih komprehensif, sehingga dapat digunakan sebagai dasar dalam perencanaan mitigasi, peningkatan kesiapsiagaan, serta pengambilan keputusan oleh pemerintah maupun pihak terkait lainnya.</p>
+        </section>
+
+        <section id="peta 1">
+            <h2><i class="fas fa-map"></i> Peta Digital</h2>
+            <div class="map-box">
+                <p>Peta Kecamatan Keseluruhan di Kabupaten Semarang</p>
+                <iframe src="petajeseluruhan/petakeseluruhankecamatan.html" width="100%" height="550px" style="border: none;"></iframe>
+            </div>
+        </section>
+        <section id="peta 2">
+            <h2><i class="fas fa-map"></i> Peta Digital</h2>
+            <div class="map-box">
+                <p>Peta Banyaknya Kejadian Kebakaran Rumah</p>
+                <iframe src="Kejadian Kebakaran Rumah di Kab Semarang/index.html" width="100%" height="550px" style="border: none;"></iframe>
+            </div>
+        </section>
+        <section id="peta 3">
+            <h2><i class="fas fa-map"></i> Peta Digital</h2>
+            <div class="map-box">
+                <p>Peta Banyaknya Kejadian Kebakaran Lahan</p>
+                <iframe src="Kejadian Kebakaran Lahan di Kab Semarang/index.html" width="100%" height="550px" style="border: none;"></iframe>
+            </div>
+        </section>
+        <section id="peta 4">
+            <h2><i class="fas fa-map"></i> Peta Digital</h2>
+            <div class="map-box">
+                <p>Peta Banyaknya Kejadian Kebakaran Perusahaan</p>
+                <iframe src="Kejadian Kebakaran Perusahaan di Kab Semarang/index.html" width="100%" height="550px" style="border: none;"></iframe>
+            </div>
+        </section>
+        <section id="peta 5">
+            <h2><i class="fas fa-map"></i> Peta Digital</h2>
+            <div class="map-box">
+                <p>Peta Banyaknya Kejadian Kebakaran Lainnya</p>
+                <iframe src="Kejadian Kebakaran Lainnya di Kab Semarang/index.html" width="100%" height="550px" style="border: none;"></iframe>
+            </div>
+        </section>
+
+        <section id="berita">
+            <h2><i class="fas fa-newspaper"></i> Berita</h2>
+            <div class="news-box">
+                <div class="card">
+                    <img src="https://via.placeholder.com/300x200/ADD8E6/4682B4?text=Update+QGIS" alt="Berita 1">
+                    <h3>Update Sistem Informasi Geografis</h3>
+                    <p>Perkembangan terbaru terkait QGIS dan pemetaan digital akan ditampilkan pada bagian ini. Pelajari fitur-fitur baru yang memudahkan analisis spasial dengan desain yang lebih cerah.</p>
+                    <a href="#"><i class="fas fa-arrow-right"></i> Baca Selengkapnya</a>
+                </div>
+                <div class="card">
+                    <img src="https://via.placeholder.com/300x200/ADD8E6/4682B4?text=Tutorial+QGIS" alt="Berita 2">
+                    <h3>Tutorial Pemetaan dengan QGIS</h3>
+                    <p>Panduan langkah demi langkah untuk memulai proyek GIS menggunakan QGIS. Cocok untuk pemula dan profesional, dengan ilustrasi yang jelas.</p>
+                    <a href="#"><i class="fas fa-arrow-right"></i> Baca Selengkapnya</a>
+                </div>
+                <div class="card">
+                    <img src="https://via.placeholder.com/300x200/ADD8E6/4682B4?text=Proyek+GIS" alt="Berita 3">
+                    <h3>Proyek GIS Terbaru</h3>
+                    <p>Lihat bagaimana QGIS digunakan dalam proyek-proyek nyata seperti pemetaan lingkungan dan urban planning, dengan visualisasi yang menawan.</p>
+                    <a href="#"><i class="fas fa-arrow-right"></i> Baca Selengkapnya</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact">
+            <h2><i class="fas fa-envelope"></i> Contact</h2>
+            <div class="contact-form">
+                <p>Hubungi kami melalui email: <b>admin@qgis-web.com</b> atau isi formulir di bawah ini. Kami siap membantu dengan tampilan yang lebih cerah dan ramah!</p>
+                <form id="contactForm">
+                    <input type="text" id="name" placeholder="Nama Anda" required>
+                    <input type="email" id="email" placeholder="Email Anda" required>
+                    <textarea id="message" rows="4" placeholder="Pesan Anda" required></textarea>
+                    <button type="submit"><i class="fas fa-paper-plane"></i> Kirim Pesan</button>
+                </form>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2025 Website QGIS - Semua Hak Dilindungi</p>
+            <a href="#"><i class="fab fa-facebook"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+        </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Inisialisasi Peta
+        var map = L.map('map').setView([-6.2, 106.816666], 10); // Koordinat Jakarta sebagai contoh
+        
